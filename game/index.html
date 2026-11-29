@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WRECK YARD — Build it. Break it. Brag about it.</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">WRECK&nbsp;YARD</span>
+      <span class="tagline">Build it. Break it. Brag about it.</span>
+    </div>
+    <div class="hud">
+      <div class="stat" id="stat-score" title="Wreck points"><span class="stat-label">SCORE</span><span class="stat-val" id="score">0</span></div>
+      <div class="stat" id="stat-wreck" title="Destruction meter"><span class="stat-label">WRECKED</span><span class="stat-val" id="wrecked">0%</span></div>
+      <div class="stat" id="stat-time" title="Time in this scene"><span class="stat-label">TIME</span><span class="stat-val" id="clock">0:00</span></div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-sound" class="chip" title="Toggle sound">SOUND ON</button>
+      <button id="btn-help" class="chip" title="How to play">HOW TO PLAY</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <aside id="toolbar">
+      <div class="tool-group">
+        <div class="group-title">BUILD</div>
+        <button class="tool" data-tool="box" title="Wood crate — drag to place, drag bigger to make it bigger"><span class="tool-icon icon-box"></span><span class="tool-name">Crate</span><span class="tool-key">1</span></button>
+        <button class="tool" data-tool="plank" title="Wood plank — drag to place and aim"><span class="tool-icon icon-plank"></span><span class="tool-name">Plank</span><span class="tool-key">2</span></button>
+        <button class="tool" data-tool="ball" title="Bouncy ball"><span class="tool-icon icon-ball"></span><span class="tool-name">Ball</span><span class="tool-key">3</span></button>
+        <button class="tool" data-tool="wheel" title="Wheel — rolls, great for vehicles"><span class="tool-icon icon-wheel"></span><span class="tool-name">Wheel</span><span class="tool-key">4</span></button>
+        <button class="tool" data-tool="bomb" title="Bomb — click to detonate, or it blows on hard impact"><span class="tool-icon icon-bomb"></span><span class="tool-name">Bomb</span><span class="tool-key">5</span></button>
+      </div>
+      <div class="tool-group">
+        <div class="group-title">WRECK</div>
+        <button class="tool" data-tool="wrecking" title="Wrecking ball — swing it into anything"><span class="tool-icon icon-wrecking"></span><span class="tool-name">Wrecker</span><span class="tool-key">6</span></button>
+        <button class="tool" data-tool="cannon" title="Cannon — click to fire a heavy shell"><span class="tool-icon icon-cannon"></span><span class="tool-name">Cannon</span><span class="tool-key">7</span></button>
+        <button class="tool" data-tool="quake" title="Earthquake — shake the whole yard"><span class="tool-icon icon-quake"></span><span class="tool-name">Quake</span><span class="tool-key">8</span></button>
+      </div>
+      <div class="tool-group">
+        <div class="group-title">HANDS</div>
+        <button class="tool" data-tool="grab" title="Grab and throw anything"><span class="tool-icon icon-grab"></span><span class="tool-name">Grab</span><span class="tool-key">G</span></button>
+        <button class="tool" data-tool="pin" title="Pin a part in mid-air — it will not fall"><span class="tool-icon icon-pin"></span><span class="tool-name">Pin</span><span class="tool-key">P</span></button>
+        <button class="tool" data-tool="erase" title="Delete a part"><span class="tool-icon icon-erase"></span><span class="tool-name">Erase</span><span class="tool-key">X</span></button>
+      </div>
+      <div class="sliders">
+        <label>Gravity <span id="gravity-val">1.0x</span><input id="gravity" type="range" min="0" max="2" step="0.1" value="1"></label>
+        <label>Wind <span id="wind-val">0</span><input id="wind" type="range" min="-1" max="1" step="0.1" value="0"></label>
+        <label>Bounciness <span id="bounce-val">0.3</span><input id="bounce" type="range" min="0" max="0.9" step="0.1" value="0.3"></label>
+      </div>
+      <div class="tool-group">
+        <button class="action" id="btn-clear">CLEAR YARD</button>
+        <button class="action" id="btn-reset">RESET SCENE</button>
+      </div>
+      <div class="tip" id="tip">Drag on the yard to build. Everything obeys gravity. Nothing obeys you.</div>
+    </aside>
+
+    <div id="stage">
+      <canvas id="game" width="1280" height="800"></canvas>
+      <div id="banner" class="hidden">
+        <div id="banner-title"></div>
+        <div id="banner-sub"></div>
+        <div id="banner-stars"></div>
+        <button id="banner-btn">KEEP WRECKING</button>
+      </div>
+      <div id="goal-bar">
+        <span id="goal-text"></span>
+        <span id="goal-progress"></span>
+        <button id="btn-go" class="hidden">GO!</button>
+      </div>
+      <div id="toast" class="hidden"></div>
+      <div id="help" class="hidden">
+        <h2>HOW TO PLAY</h2>
+        <p><b>Build</b> a tower, a bridge, a machine, a monument to bad decisions. Pick a tool on the left, drag on the yard.</p>
+        <p><b>Wreck</b> it with the wrecker, the cannon, a bomb, or an earthquake. Style points for collateral damage.</p>
+        <p><b>Challenges</b> pay stars: knock the golden crate off its perch, get the truck across your bridge, drop the ball in the bucket.</p>
+        <p>Keys: 1-8 tools, G grab, P pin, X erase, Space pause, R reset.</p>
+        <button id="help-close">GOT IT</button>
+      </div>
+    </div>
+
+    <aside id="levels">
+      <div class="group-title">CHALLENGES</div>
+      <button class="level" data-level="free"><span class="level-name">Free Build</span><span class="level-desc">Empty yard. No rules. No mercy.</span><span class="level-stars" id="stars-free"></span></button>
+      <button class="level" data-level="tower"><span class="level-name">Tower Takedown</span><span class="level-desc">Knock the golden crate off the tower.</span><span class="level-stars" id="stars-tower"></span></button>
+      <button class="level" data-level="bridge"><span class="level-name">Bridge Run</span><span class="level-desc">Build a bridge. Get the truck across.</span><span class="level-stars" id="stars-bridge"></span></button>
+      <button class="level" data-level="bucket"><span class="level-name">Bucket Drop</span><span class="level-desc">Drop the ball in the bucket. Gravity helps. Barely.</span><span class="level-stars" id="stars-bucket"></span></button>
+      <div class="yard-record">
+        <div class="group-title">YARD RECORD</div>
+        <div class="record-row"><span>Best wreck</span><b id="rec-wreck">0%</b></div>
+        <div class="record-row"><span>Parts placed</span><b id="rec-parts">0</b></div>
+        <div class="record-row"><span>Explosions</span><b id="rec-booms">0</b></div>
+        <div class="record-row"><span>Verdict</span><b id="rec-verdict">Unproven</b></div>
+      </div>
+      <div class="credits">WRECK YARD v1.0 — a tiny physics sandbox. 100% offline. 0% structural integrity guaranteed.</div>
+    </aside>
+  </div>
+
+  <footer id="bottombar">
+    <span id="status-line">Yard ready. Build something doomed.</span>
+    <span id="fps"></span>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
